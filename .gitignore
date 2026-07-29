@@ -1,0 +1,20 @@
+# Build Output
+
+build/
+*.o
+*.obj
+*.a
+*.so
+*.elf
+*.bin
+*.iso
+*.map
+*.lst
+
+# Generated kernel copied into ISO
+iso/boot/kernel.bin
+
+# QEMU Logs
+
+*.log
+qemu.log
