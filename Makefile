@@ -45,8 +45,9 @@ LDFLAGS := \
 
 C_SRCS := \
 	$(KERNEL_DIR)/kmain.c \
-	$(LIB_DIR)/string.c \
 	$(DRIVER_DIR)/terminal.c \
+	$(LIB_DIR)/string.c \
+	$(LIB_DIR)/kprintf.c \
 
 ASM_SRCS := \
 	$(BOOT_DIR)/boot.asm
