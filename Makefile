@@ -8,6 +8,8 @@ QEMU 	:= qemu-system-x86_64
 
 BOOT_DIR 	:= boot
 KERNEL_DIR 	:= kernel
+DRIVER_DIR	:= drivers
+LIB_DIR		:= libc
 ISO_DIR 	:= iso
 BUILD_DIR	:= build
 
@@ -27,7 +29,9 @@ CFLAGS := \
 	-Wall \
 	-Wextra \
 	-I$(BOOT_DIR) \
-	-I$(KERNEL_DIR)
+	-I$(KERNEL_DIR) \
+	-I$(LIB_DIR) \
+	-I$(DRIVER_DIR) \
 
 NASMFLAGS := \
 	-f elf32 \
@@ -40,17 +44,21 @@ LDFLAGS := \
 # Sources
 
 C_SRCS := \
-	$(KERNEL_DIR)/kmain.c
+	$(KERNEL_DIR)/kmain.c \
+	$(LIB_DIR)/string.c \
+	$(DRIVER_DIR)/terminal.c \
 
 ASM_SRCS := \
 	$(BOOT_DIR)/boot.asm
 
 # Objects
 
-C_OBJS 		:= $(patsubst $(KERNEL_DIR)/%.c,$(BUILD_DIR)/kernel/%.o,$(C_SRCS))
+KERNEL_OBJS := $(patsubst $(KERNEL_DIR)/%.c,$(BUILD_DIR)/kernel/%.o,$(filter $(KERNEL_DIR)/%.c,$(C_SRCS)))
+LIB_OBJS 	:= $(patsubst $(LIB_DIR)/%.c,$(BUILD_DIR)/libc/%.o,$(filter $(LIB_DIR)/%.c,$(C_SRCS)))
+DRIVER_OBJS := $(patsubst $(DRIVER_DIR)/%.c,$(BUILD_DIR)/drivers/%.o,$(filter $(DRIVER_DIR)/%.c,$(C_SRCS)))
 ASM_OBJS	:= $(patsubst $(BOOT_DIR)/%.asm,$(BUILD_DIR)/boot/%.o,$(ASM_SRCS))
 
-OBJS		:= $(ASM_OBJS) $(C_OBJS)
+OBJS		:= $(ASM_OBJS) $(KERNEL_OBJS) $(LIB_OBJS) $(DRIVER_OBJS)
 
 # Build
 
@@ -63,6 +71,14 @@ $(BUILD_DIR)/kernel/%.o: $(KERNEL_DIR)/%.c
 $(BUILD_DIR)/boot/%.o: $(BOOT_DIR)/%.asm
 	@mkdir -p $(dir $@)
 	$(AS) $(NASMFLAGS) $< -o $@
+
+$(BUILD_DIR)/libc/%.o: $(LIB_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/drivers/%.o: $(DRIVER_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(KERNEL_BIN): $(OBJS)
 	mkdir -p $(BUILD_DIR)
