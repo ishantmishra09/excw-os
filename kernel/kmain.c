@@ -1,14 +1,12 @@
+#include "../drivers/terminal.h"
+
 #include <stdint.h>
 
 void kernel_main(void) {
-  volatile uint16_t *vga = (volatile uint16_t *)0xB8000;
+  terminal_init();
 
   const char *text = "excw OS!";
-  uint8_t color = 0x0F;
-
-  for (int i = 0; text[i] != '\0'; i++) {
-    vga[i] = ((uint16_t)color << 8) | text[i];
-  }
+  terminal_write(text);
 
   while (1) {
     __asm__ volatile("hlt");
