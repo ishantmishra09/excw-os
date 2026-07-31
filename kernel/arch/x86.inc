@@ -1,0 +1,8 @@
+%ifndef X86_INC
+%define X86_INC
+
+GDT_NULL_SELECTOR 			equ 0x00
+GDT_KERNEL_CODE_SELECTOR 	equ 0x08
+GDT_KERNEL_DATA_SELECTOR 	equ 0x10
+
+%endif

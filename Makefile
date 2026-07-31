@@ -13,6 +13,7 @@ LIB_DIR		:= libc
 ISO_DIR 	:= iso
 BUILD_DIR	:= build
 
+
 # Output
 
 KERNEL_BIN	:= $(BUILD_DIR)/kernel.bin
@@ -45,21 +46,31 @@ LDFLAGS := \
 
 C_SRCS := \
 	$(KERNEL_DIR)/kmain.c \
+	$(KERNEL_DIR)/gdt/gdt.c \
 	$(DRIVER_DIR)/terminal.c \
 	$(LIB_DIR)/string.c \
 	$(LIB_DIR)/kprintf.c \
 
-ASM_SRCS := \
-	$(BOOT_DIR)/boot.asm
+BOOT_ASM_SRCS := \
+    $(BOOT_DIR)/boot.asm
+
+KERNEL_ASM_SRCS := \
+    $(KERNEL_DIR)/gdt/e_gdt.asm
 
 # Objects
 
-KERNEL_OBJS := $(patsubst $(KERNEL_DIR)/%.c,$(BUILD_DIR)/kernel/%.o,$(filter $(KERNEL_DIR)/%.c,$(C_SRCS)))
-LIB_OBJS 	:= $(patsubst $(LIB_DIR)/%.c,$(BUILD_DIR)/libc/%.o,$(filter $(LIB_DIR)/%.c,$(C_SRCS)))
-DRIVER_OBJS := $(patsubst $(DRIVER_DIR)/%.c,$(BUILD_DIR)/drivers/%.o,$(filter $(DRIVER_DIR)/%.c,$(C_SRCS)))
-ASM_OBJS	:= $(patsubst $(BOOT_DIR)/%.asm,$(BUILD_DIR)/boot/%.o,$(ASM_SRCS))
+KERNEL_OBJS 	:= $(patsubst $(KERNEL_DIR)/%.c,$(BUILD_DIR)/kernel/%.o,$(filter $(KERNEL_DIR)/%.c,$(C_SRCS)))
+LIB_OBJS 		:= $(patsubst $(LIB_DIR)/%.c,$(BUILD_DIR)/libc/%.o,$(filter $(LIB_DIR)/%.c,$(C_SRCS)))
+DRIVER_OBJS 	:= $(patsubst $(DRIVER_DIR)/%.c,$(BUILD_DIR)/drivers/%.o,$(filter $(DRIVER_DIR)/%.c,$(C_SRCS)))
+BOOT_ASM_OBJS 	:= $(patsubst $(BOOT_DIR)/%.asm,$(BUILD_DIR)/boot/%.o,$(BOOT_ASM_SRCS))
+KERNEL_ASM_OBJS := $(patsubst $(KERNEL_DIR)/%.asm,$(BUILD_DIR)/kernel/%.o,$(KERNEL_ASM_SRCS))
 
-OBJS		:= $(ASM_OBJS) $(KERNEL_OBJS) $(LIB_OBJS) $(DRIVER_OBJS)
+OBJS := \
+    $(BOOT_ASM_OBJS) \
+    $(KERNEL_ASM_OBJS) \
+    $(KERNEL_OBJS) \
+    $(LIB_OBJS) \
+    $(DRIVER_OBJS)
 
 # Build
 
@@ -70,6 +81,10 @@ $(BUILD_DIR)/kernel/%.o: $(KERNEL_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/boot/%.o: $(BOOT_DIR)/%.asm
+	@mkdir -p $(dir $@)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(BUILD_DIR)/kernel/gdt/%.o: $(KERNEL_DIR)/gdt/%.asm
 	@mkdir -p $(dir $@)
 	$(AS) $(NASMFLAGS) $< -o $@
 
