@@ -47,6 +47,7 @@ LDFLAGS := \
 C_SRCS := \
 	$(KERNEL_DIR)/kmain.c \
 	$(KERNEL_DIR)/gdt/gdt.c \
+	$(KERNEL_DIR)/log/logger.c \
 	$(DRIVER_DIR)/terminal.c \
 	$(LIB_DIR)/string.c \
 	$(LIB_DIR)/kprintf.c \
