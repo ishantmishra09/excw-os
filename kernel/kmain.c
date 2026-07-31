@@ -3,28 +3,21 @@
 #include "../libc/kprintf.h"
 
 #include "gdt/gdt.h"
+#include "log/logger.h"
 
 #include <stdint.h>
 
 void kernel_main(void) {
   terminal_init();
+  log_init();
 
   kprintf("\t\texcw OS!\n\n");
-
-  terminal_set_color(VGA_COLOR_GREEN, VGA_COLOR_BLACK);
-  kprintf("[ OK ] ");
-  terminal_set_color(VGA_COLOR_LIGHT_GREY, VGA_COLOR_BLACK);
-  kprintf("Kernel Loaded\n");
+  log_ok("Kernel Loaded");
 
   // GDT -------------------------------------------------------------
-  kprintf("Initializing GDT...\n");
-
+  log_info("Initializing GDT...");
   gdt_init();
-
-  terminal_set_color(VGA_COLOR_GREEN, VGA_COLOR_BLACK);
-  kprintf("[ OK ] ");
-  terminal_set_color(VGA_COLOR_LIGHT_GREY, VGA_COLOR_BLACK);
-  kprintf("GDT Loaded\n");
+  log_ok("GDT Loaded");
 
   while (1) {
     __asm__ volatile("hlt");
