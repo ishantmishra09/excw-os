@@ -17,4 +17,18 @@
 
 #define GDT_GRANULARITY 0xCF
 
+// IDT Flags
+
+#define IDT_PRESENT 0x80
+
+#define IDT_RING0 0x00
+
+#define IDT_INTERRUPT_GATE 0x0E
+#define IDT_TRAP_GATE 0x0F
+
+#define IDT_FLAG_INTERRUPT_GATE                                                \
+  (IDT_PRESENT | IDT_RING0 | IDT_INTERRUPT_GATE) // 0x8E
+
+#define IDT_FLAG_TRAP_GATE (IDT_PRESENT | IDT_RING0 | IDT_TRAP_GATE) // 0x8F
+
 #endif
