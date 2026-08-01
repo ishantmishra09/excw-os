@@ -3,6 +3,7 @@
 #include "../libc/kprintf.h"
 
 #include "gdt/gdt.h"
+#include "idt/idt.h"
 #include "log/logger.h"
 
 #include <stdint.h>
@@ -18,6 +19,19 @@ void kernel_main(void) {
   log_info("Initializing GDT...");
   gdt_init();
   log_ok("GDT Loaded");
+
+  // IDT -------------------------------------------------------------
+  log_info("Initializing IDT...");
+  idt_init();
+  log_ok("IDT Loaded");
+
+  __asm__ volatile("mov $1, %%eax\n"
+                   "xor %%edx, %%edx\n"
+                   "xor %%ecx, %%ecx\n"
+                   "div %%ecx"
+                   :
+                   :
+                   : "eax", "ecx", "edx");
 
   while (1) {
     __asm__ volatile("hlt");

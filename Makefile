@@ -48,6 +48,8 @@ C_SRCS := \
 	$(KERNEL_DIR)/kmain.c \
 	$(KERNEL_DIR)/gdt/gdt.c \
 	$(KERNEL_DIR)/log/logger.c \
+	$(KERNEL_DIR)/idt/idt.c \
+	$(KERNEL_DIR)/isr/isr.c \
 	$(DRIVER_DIR)/terminal.c \
 	$(LIB_DIR)/string.c \
 	$(LIB_DIR)/kprintf.c \
@@ -56,7 +58,10 @@ BOOT_ASM_SRCS := \
     $(BOOT_DIR)/boot.asm
 
 KERNEL_ASM_SRCS := \
-    $(KERNEL_DIR)/gdt/e_gdt.asm
+    $(KERNEL_DIR)/gdt/e_gdt.asm \
+    $(KERNEL_DIR)/idt/e_idt.asm \
+    $(KERNEL_DIR)/isr/e_isr.asm
+
 
 # Objects
 
@@ -86,6 +91,14 @@ $(BUILD_DIR)/boot/%.o: $(BOOT_DIR)/%.asm
 	$(AS) $(NASMFLAGS) $< -o $@
 
 $(BUILD_DIR)/kernel/gdt/%.o: $(KERNEL_DIR)/gdt/%.asm
+	@mkdir -p $(dir $@)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(BUILD_DIR)/kernel/idt/%.o: $(KERNEL_DIR)/idt/%.asm
+	@mkdir -p $(dir $@)
+	$(AS) $(NASMFLAGS) $< -o $@
+
+$(BUILD_DIR)/kernel/isr/%.o: $(KERNEL_DIR)/isr/%.asm
 	@mkdir -p $(dir $@)
 	$(AS) $(NASMFLAGS) $< -o $@
 
